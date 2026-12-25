@@ -1,0 +1,4 @@
+sentry-sdk==3.1.0
+llama-cpp-python==0.3.38
+llm-smollm2==0.1.2
+pillow
