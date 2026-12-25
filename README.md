@@ -35,7 +35,15 @@ SENTRY_DSN=... bash run-with-dsn.sh     # send to your Sentry project (run once)
 SENTRY_DSN=... python agent.py demo/announcement.txt --zone Australia/Sydney Europe/London
 ```
 
-To re-record the demo (needs `ffmpeg` and the DejaVu Sans Mono font):
+Watch one run, span by span (no Sentry account needed):
+
+```bash
+python demo/live.py v2d demo/sydney.txt
+```
+
+`demo/live-demo.mp4` is a screen recording of that script sending to Sentry, with Sentry's view of the same runs.
+
+To re-render `demo.gif` (needs `ffmpeg` and the DejaVu Sans Mono font):
 
 ```bash
 python run_eval.py --out evidence-verify && python demo/record.py
