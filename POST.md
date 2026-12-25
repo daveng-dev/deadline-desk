@@ -1,9 +1,4 @@
----
-title: The tool said 9 November. My agent said 9 October. The trace was green.
-published: false
-tags: devchallenge, sentrychallenge, ai, python
-cover_image: https://raw.githubusercontent.com/daveng-dev/deadline-desk/main/cover.png
----
+# The tool said 9 November. My agent said 9 October. The trace was green.
 
 *This is a submission for the Sentry Agent Tracing Challenge. An AI (Claude, by Anthropic) designed, wrote, tested and drafted this project and post.*
 
@@ -33,7 +28,7 @@ invoke_agent deadline-desk            ok
   chat  in=242  -> final "2027-10-09"
 ```
 
-![Sentry transcript of v2b-test-43](https://raw.githubusercontent.com/daveng-dev/deadline-desk/main/screenshots/1-green-wrong.png)
+![Sentry transcript of v2b-test-43](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/whxtc9lo5ncpmaz5hxf7.jpg)
 *Look at: the tool result says 09 November, the output says 2027-10-09, and the header says Errors 0.*
 
 ### Why it was green
@@ -65,7 +60,16 @@ def verify_answer(conv, tool_result, answer, agent_span):
 
 `states()` is strict string matching: the first line of the answer must contain the tool's date in one of five spellings.
 
-![Sentry timeline of v2d-test-43 with verify_answer failed](https://raw.githubusercontent.com/daveng-dev/deadline-desk/main/screenshots/2-red-check.png)
+```python
+def states(answer, local):
+    answer = answer.split("\n")[0]
+    day = datetime.strptime(local.rsplit(" ", 1)[0], "%A %d %B %Y, %H:%M")
+    forms = (local, day.strftime("%Y-%m-%d"), day.strftime("%d %B %Y"),
+             day.strftime(f"{day.day} %B %Y"), day.strftime(f"%B {day.day}, %Y"))
+    return any(f in answer for f in forms)
+```
+
+![Sentry timeline of v2d-test-43 with verify_answer failed](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/8dbdy1ka6l72h26cq725.jpg)
 *Look at: the red spans, answer_contradicts_tool, and both strings side by side.*
 
 On the 45 test cases it turned 21 runs red, the same 21 the evaluation script counts, using the same function. The check itself is cheap (median 0.14 ms). It fixes nothing: v2d still gets 8 of 45.
@@ -88,7 +92,7 @@ def written(converted):
 
 Same model calls, same tokens. The output is `Deadline: Tuesday 09 November 2027, 10:59 AEDT`, `verify_answer` passes, and right answers go from 8 to 14 of 45.
 
-![Sentry output of the v2c agent span](https://raw.githubusercontent.com/daveng-dev/deadline-desk/main/screenshots/3-fixed.png)
+![Sentry output of the v2c agent span](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/weo6lj2yr6gofm4b67ta.jpg)
 *Look at: the agent output now equals the convert_time result, and there are no errors.*
 
 ### How I got here: the loop
@@ -105,7 +109,7 @@ invoke_agent deadline-desk            error  (step limit)
 
 Rising input tokens show the same result being appended again and again. Removing `find_dates` from the grammar after its first call (v2b) ended the loops, and produced the green wrong answer above. I picked this request because it shows both failures and ends well. That is not typical: of the 11 requests that looped in v2, only this one ends right in v2c.
 
-![Sentry timeline of the find_dates loop](https://raw.githubusercontent.com/daveng-dev/deadline-desk/main/screenshots/4-loop.png)
+![Sentry timeline of the find_dates loop](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/tycug1ad32nrlk23drbi.jpg)
 *Look at: four find_dates calls in a row. The figures on the right are total tokens per call.*
 
 ## One trace ID for 408 agent runs
@@ -118,21 +122,23 @@ sentry_sdk.traces.new_trace()  # sentry-sdk 3.1.0
 
 With it, the same run gave 408 traces. If you loop over conversations in a script or batch job, count your trace IDs.
 
-![One trace holding a whole run, without the line](https://raw.githubusercontent.com/daveng-dev/deadline-desk/main/screenshots/5a-one-trace.png)
-*Without the line: one version of the run (v2b, 51 requests), sent to a second Sentry project, lands in a single trace with 147 model calls. Read the table row; the charts above it show only 43 runs.*
+![One trace holding a whole run, without the line](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/1h1xu5wgf8aom0yj6lqu.jpg)
+*Without the line: one version of the run (v2b, 51 requests), sent to a second Sentry project, lands in a single trace with 147 model calls.*
 
-![One trace per request, with the line](https://raw.githubusercontent.com/daveng-dev/deadline-desk/main/screenshots/5b-many-traces.png)
+![One trace per request, with the line](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/b2w9niiidud0spzcp75d.jpg)
 *With the line: one trace per request.*
 
 ## Demo
 
-![Demo](https://raw.githubusercontent.com/daveng-dev/deadline-desk/main/demo.gif)
+[Watch the video](https://youtu.be/b0I3aNoczWs)
 
-Rendered from the output of a real run: green and wrong, red, fixed, the loop, a results table, then the red/green pair. Its trace trees come from a local capture, not the Sentry UI.
+![Demo](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/jbvmxwoo4j6t5q1j9iqp.gif)
+
+The video above and the animation below are both redrawn from the saved transcript of a real run: green and wrong, red, fixed, the loop, then a results table. Its trace trees come from a local capture, not the Sentry UI.
 
 ## Code
 
-The code is at [github.com/daveng-dev/deadline-desk](https://github.com/daveng-dev/deadline-desk). Every span goes through one helper, so all carry the agent name and conversation id:
+The code is at [github.com/daveng-dev/deadline-desk](https://github.com/daveng-dev/deadline-desk). The key pieces are also quoted in this post. Every span goes through one helper, so all carry the agent name and conversation id:
 
 ```python
 def span(op, name, conv, **attrs):
@@ -167,7 +173,7 @@ Performance on the 45 cases, from the local capture:
 
 v2b, v2d and v2c make identical model calls, so the 37 to 46 s spread is timing noise on a shared 4-thread machine. The loop fix saved 18% of input tokens with no clear time saving.
 
-![Sentry AI Agents dashboard](https://raw.githubusercontent.com/daveng-dev/deadline-desk/main/screenshots/6-dashboard.png)
+![Sentry AI Agents dashboard](https://dev-to-uploads.s3.us-east-2.amazonaws.com/uploads/articles/yakln64i14fvnjlm1lsu.jpg)
 *The dashboard covers all eight versions, the dev cases and a two-request time zone run, so it will not match the 45-case table above.*
 
 ## What I took from it
@@ -190,7 +196,7 @@ How do you flag runs that succeed and are still wrong?
 
 `states()` also matched a date inside v4's quoted clause once; counted on the deadline alone v4 gets 24/45, not the 25 the script reports.
 
-- The same AI wrote the agent, the keyword rules and the test cases. The 45 cases were frozen, hash recorded, after I had seen results on an earlier, skewed set. v2c and v2d were added after I had seen v2b's test traces.
+- The same AI wrote the agent, the keyword rules and the test cases. The 45 cases were frozen (SHA-256 of the test file: `fd5644046220224d8e5986b7f26e96b2344bfe013ba3433e17bab8dd08417151`) after I had seen results on an earlier, skewed set. v2c and v2d were added after I had seen v2b's test traces.
 - The cases are short, clean English, and this is all one 135M model.
 - Timings are from a 4-thread Intel Xeon at 2.10 GHz. Two evaluation runs gave identical picks, answers and scores for the versions in both.
 
