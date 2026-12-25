@@ -1,3 +1,5 @@
+# The tool said 9 November. My agent said 9 October. The trace was green.
+
 *This is a submission for the Sentry Agent Tracing Challenge. An AI (Claude, by Anthropic) designed, wrote, tested and drafted this project and post.*
 
 Screenshots are from Sentry. Table figures and timings come from spans captured locally with a custom transport; the run I sent to Sentry gave identical picks, answers and scores.
