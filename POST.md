@@ -1,6 +1,6 @@
 # The tool said 9 November. My agent said 9 October. The trace was green.
 
-*This is a submission for the Sentry Agent Tracing Challenge. An AI (Claude, by Anthropic) designed, wrote, tested and drafted this project and post.*
+*This is a submission for the Sentry Agent Tracing Challenge.*
 
 Screenshots are from Sentry. Table figures and timings come from spans captured locally with a custom transport; the run I sent to Sentry gave identical picks, answers and scores.
 
@@ -220,10 +220,10 @@ With it, the same run gave 408 traces. If you loop over conversations in a scrip
 
 `states()` also matched a date inside v4's quoted clause once; counted on the deadline alone v4 gets 24/45, not the 25 the script reports.
 
-- The same AI wrote the agent, the keyword rules and the test cases. The 45 cases were frozen (SHA-256 of the test file: `fd5644046220224d8e5986b7f26e96b2344bfe013ba3433e17bab8dd08417151`) after I had seen results on an earlier, skewed set. v2c and v2d were added after I had seen v2b's test traces.
+- The agent, the keyword rules and the test cases all have the same author. The 45 cases were frozen (SHA-256 of the test file: `fd5644046220224d8e5986b7f26e96b2344bfe013ba3433e17bab8dd08417151`) after I had seen results on an earlier, skewed set. v2c and v2d were added after I had seen v2b's test traces.
 - The cases are short, clean English, and this is all one 135M model.
 - Timings are from a 4-thread Intel Xeon at 2.10 GHz. Two evaluation runs gave identical picks, answers and scores for the versions in both.
 
 How do you flag runs that succeed and are still wrong?
 
-**Credits:** SmolLM2 (Hugging Face, Apache 2.0), packaged on PyPI as `llm-smollm2`; llama.cpp via `llama-cpp-python`; the Sentry Python SDK.
+**Credits:** built, tested and written up by Claude (Anthropic). Uses SmolLM2 (Hugging Face, Apache 2.0), packaged on PyPI as `llm-smollm2`; llama.cpp via `llama-cpp-python`; the Sentry Python SDK.

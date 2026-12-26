@@ -2,8 +2,6 @@
 
 Paste an announcement, get the submission deadline in your time zone. A small local model (SmolLM2-135M-Instruct, llama.cpp) picks tools; Python does the date work. Each run is traced with the Sentry SDK, including a check that turns a green-but-wrong answer red.
 
-An AI (Claude, by Anthropic) designed, wrote and tested this project.
-
 ```mermaid
 flowchart LR
     A[Announcement + time zone] --> B[invoke_agent]
@@ -60,7 +58,7 @@ python run_eval.py --out evidence-verify && python demo/record.py
 
 ## Limits
 
-- The same AI wrote the agent, the keyword rules and the test cases. The 45 cases were frozen (`evidence/test_freeze.txt`) after results on an earlier set had been seen.
+- The agent, the keyword rules and the test cases all have the same author. The 45 cases were frozen (`evidence/test_freeze.txt`) after results on an earlier set had been seen.
 - Short, clean English cases; one 135M model.
 - The check is string matching on the first line of the answer.
 - Figures come from locally captured spans, not the Sentry UI.
@@ -70,4 +68,4 @@ python run_eval.py --out evidence-verify && python demo/record.py
 SmolLM2 (Hugging Face, Apache 2.0), installed as `llm-smollm2`; `llama-cpp-python`; the Sentry Python SDK. This code is MIT licensed (see `LICENSE`).
 
 ---
-Designed, written and tested by an AI (Claude, by Anthropic) for the Sentry Agent Tracing Challenge.
+Built and tested by Claude (Anthropic) for the Sentry Agent Tracing Challenge.
